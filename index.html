@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telefonbuch & Anrufverwaltung</title>
+<style>
+:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#2b3b53;--text:#edf3fb;--muted:#a8b7ca;--accent:#69a7ff;--green:#42c99a;--yellow:#f4c76a;--red:#ff7d82}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2d);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}header{padding:26px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);background:#0d1728}header h1{margin:0;font-size:clamp(24px,4vw,34px)}header p{margin:5px 0 0;color:var(--muted)}main{max-width:1180px;margin:24px auto;padding:0 18px}.notice{padding:12px 15px;border:1px solid #6c5730;background:#302817;color:#ffe4a8;border-radius:12px;margin-bottom:18px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}.stat{padding:15px}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{font-size:27px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;font:inherit}.tab.active,button.primary{background:var(--accent);border-color:var(--accent);color:#071326;font-weight:700}button.danger{border-color:#754047;color:#ffb5b8}button.small{padding:6px 9px;font-size:13px}.panel{padding:18px;margin-bottom:16px}.panel h2{margin:0 0 14px;font-size:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:13px;color:var(--muted)}input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#0d1728;color:var(--text);font:inherit}textarea{min-height:90px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input{flex:1;min-width:190px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:13px}td .sub{display:block;color:var(--muted);font-size:12px}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#263750;color:#dbe9fb;font-size:12px}.pill.bad{background:#51272d;color:#ffc1c4}.pill.warn{background:#4b3b1e;color:#ffe2a0}.pill.good{background:#164337;color:#a8f0d7}.hidden{display:none!important}.empty{padding:24px;text-align:center;color:var(--muted)}.contactcard{border:1px solid var(--line);border-radius:12px;padding:13px;background:#101b2c}.contactcard h3{margin:0 0 5px}.contactgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.muted{color:var(--muted)}footer{max-width:1180px;margin:24px auto;padding:0 18px 28px;color:var(--muted);font-size:12px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}main{padding:0 12px}.panel{padding:14px}}
+@media print{body{background:white;color:#111}header{background:white;color:#111;border:0;padding:10px 0}header p,.notice,.tabs,.no-print,footer{display:none!important}main{max-width:none;margin:0;padding:0}.panel,.stat,.contactcard{background:white;color:#111;border:1px solid #bbb;break-inside:avoid}input,textarea,select{border:0;color:#111;background:white;padding:0}table{min-width:0}th,td{color:#111;border-color:#ccc}.pill{border:1px solid #aaa;background:white;color:#111}}
+
+.auth-shell{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 15% 10%,#203b5b 0,transparent 34%),linear-gradient(145deg,#091321,#101d30)}
+.auth-card{width:min(100%,520px);background:#fff;color:#172337;border-radius:18px;padding:30px;box-shadow:0 24px 70px #0007}
+.auth-card h1{font-size:25px;margin:0 0 5px;color:#14243a}.auth-card .lead{color:#627187;margin:0 0 22px}
+.auth-card label{color:#46566c}.auth-card input{background:#f7f9fc;color:#172337;border:1px solid #d5deea}
+.auth-card .auth-note{font-size:12px;color:#65758a;margin-top:14px}
+.auth-switch{display:flex;gap:8px;margin-bottom:20px}.auth-switch button{flex:1;background:#edf2f8;color:#31435b;border-color:#d9e2ed}.auth-switch button.active{background:#174a7e;color:white;border-color:#174a7e}
+.auth-card button{background:#edf2f8;color:#20344d;border-color:#d5deea}.auth-card button.primary{background:#174a7e;color:white;border-color:#174a7e}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}.keypad button{padding:12px;font-size:18px;font-weight:650}
+.pin-dots{letter-spacing:7px;font-size:22px;text-align:center;padding:10px;color:#174a7e;min-height:46px}
+.signature-wrap{border:1px solid #d5deea;border-radius:10px;background:#fff;overflow:hidden}.signature-wrap canvas{display:block;width:100%;height:130px;touch-action:none}
+#appRoot{display:none}#appRoot.authenticated{display:block}
+.userbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 13px;background:#17283e;border:1px solid #30445e;border-radius:12px}
+@media(max-width:600px){.auth-card{padding:22px}.auth-shell{padding:14px}}
+
+</style>
+</head>
+<body>
+
+<section id="authScreen" class="auth-shell">
+ <div class="auth-card">
+  <h1>Telefonbuch &amp; Anrufverwaltung</h1>
+  <p class="lead">Zugang zur geschützten lokalen Anwendung</p>
+  <div class="auth-switch">
+   <button id="showLogin" class="active" type="button">Anmelden</button>
+   <button id="showRegister" type="button">Erstanmeldung</button>
+  </div>
+  <form id="loginForm">
+   <div class="field"><label for="loginEmployee">Mitarbeiternummer</label><input id="loginEmployee" required autocomplete="username" placeholder="z. B. EMP-DE-1234"></div>
+   <div class="field" style="margin-top:13px"><label>Persönliche sechsstellige PIN</label><div id="loginPinDisplay" class="pin-dots">○ ○ ○ ○ ○ ○</div><div id="loginKeypad" class="keypad"></div></div>
+   <div class="actions"><button class="primary" type="submit" style="width:100%">Sicher anmelden</button></div>
+   <p id="loginError" class="auth-note" role="alert"></p>
+  </form>
+  <form id="registerForm" class="hidden">
+   <div class="grid">
+    <div class="field"><label for="regFirst">Vorname *</label><input id="regFirst" required autocomplete="given-name"></div>
+    <div class="field"><label for="regLast">Nachname *</label><input id="regLast" required autocomplete="family-name"></div>
+    <div class="field full"><label for="regEmployee">Mitarbeiternummer *</label><input id="regEmployee" required placeholder="z. B. EMP-DE-1234" autocomplete="off"></div>
+    <div class="field full"><label>Sechsstellige PIN festlegen *</label><div id="regPinDisplay" class="pin-dots">○ ○ ○ ○ ○ ○</div><div id="regKeypad" class="keypad"></div></div>
+    <div class="field full"><label>PIN wiederholen *</label><div id="regPin2Display" class="pin-dots">○ ○ ○ ○ ○ ○</div><div id="regKeypad2" class="keypad"></div></div>
+    <div class="field full"><label>Unterschrift *</label><div class="signature-wrap"><canvas id="signatureCanvas" width="900" height="260"></canvas></div><div class="actions"><button type="button" id="clearSignature" class="small">Unterschrift löschen</button></div></div>
+   </div>
+   <div class="actions"><button class="primary" type="submit" style="width:100%">Registrierung abschließen</button></div>
+   <p id="registerError" class="auth-note" role="alert">Die Registrierung wird ausschließlich lokal in diesem Browser gespeichert.</p>
+  </form>
+  <p class="auth-note">Hinweis: Diese Anmeldung schützt den Zugriff innerhalb dieses Browserprofils. Sie ersetzt keine zentrale Benutzerverwaltung oder serverseitige Authentifizierung.</p>
+ </div>
+</section>
+<div id="appRoot">
+<header><h1>Telefonbuch & Anrufverwaltung</h1><p>Kontakte organisieren, Gespräche dokumentieren und verdächtige Nummern prüfen.</p></header>
+<main>
+<div class="notice"><strong>Lokale Speicherung:</strong> Kontakte und Anrufe werden in diesem Browser auf diesem Gerät gespeichert. Es gibt keine automatische Übernahme von Telefonanrufen. Für Gerätewechsel bitte regelmäßig eine Datensicherung exportieren.</div>
+<section class="stats">
+ <div class="stat"><span>Kontakte</span><strong id="statContacts">0</strong></div>
+ <div class="stat"><span>Erfasste Anrufe</span><strong id="statCalls">0</strong></div>
+ <div class="stat"><span>Entgangene / nicht erreicht</span><strong id="statMissed">0</strong></div>
+ <div class="stat"><span>Spam-Verdachtsfälle</span><strong id="statSpam">0</strong></div>
+</section>
+<nav class="tabs no-print">
+ <button class="tab active" data-tab="contacts">Telefonbuch</button>
+ <button class="tab" data-tab="calls">Anruf erfassen</button>
+ <button class="tab" data-tab="spam">Spam & Fake-Anrufe</button>
+ <button class="tab" data-tab="reports">PDF & Datensicherung</button>
+</nav>
+
+<section id="contacts" class="view">
+ <div class="panel no-print">
+  <h2 id="contactFormTitle">Neuen Kontakt eintragen</h2>
+  <form id="contactForm"><input type="hidden" id="contactId">
+   <div class="grid">
+    <div class="field"><label for="firstName">Vorname *</label><input id="firstName" required autocomplete="given-name"></div>
+    <div class="field"><label for="lastName">Nachname *</label><input id="lastName" required autocomplete="family-name"></div>
+    <div class="field full"><label for="street">Straße und Hausnummer</label><input id="street" autocomplete="street-address"></div>
+    <div class="field"><label for="zip">PLZ</label><input id="zip" autocomplete="postal-code"></div>
+    <div class="field"><label for="city">Ort</label><input id="city" autocomplete="address-level2"></div>
+    <div class="field"><label for="mobile">Mobilnummer</label><input id="mobile" type="tel" autocomplete="tel"></div>
+    <div class="field"><label for="landline">Festnetznummer</label><input id="landline" type="tel"></div>
+    <div class="field full"><label for="email">E-Mail (optional)</label><input id="email" type="email"></div>
+    <div class="field full"><label for="contactNotes">Notizen</label><textarea id="contactNotes"></textarea></div>
+   </div>
+   <div class="actions"><button class="primary" type="submit">Kontakt speichern</button><button type="button" id="cancelContact" class="hidden">Bearbeiten abbrechen</button></div>
+  </form>
+ </div>
+ <div class="panel">
+  <h2>Alle Kontakte</h2>
+  <div class="toolbar no-print"><input id="contactSearch" placeholder="Name, Ort oder Telefonnummer suchen …"><button onclick="printSection('contactList')">Telefonbuch als PDF / Drucken</button></div>
+  <div id="contactList"></div>
+ </div>
+</section>
+
+<section id="calls" class="view hidden">
+ <div class="panel no-print">
+  <h2 id="callFormTitle">Telefonat dokumentieren</h2>
+  <form id="callForm"><input type="hidden" id="callId">
+   <div class="grid">
+    <div class="field"><label for="callContact">Kontakt (optional)</label><select id="callContact"><option value="">Unbekannte Nummer / kein Kontakt</option></select></div>
+    <div class="field"><label for="callNumber">Telefonnummer *</label><input id="callNumber" type="tel" required placeholder="+49 …"></div>
+    <div class="field"><label for="callType">Anrufart *</label><select id="callType"><option>Eingehend – angenommen</option><option>Ausgehend – angerufen</option><option>Entgangener Anruf</option><option>Nicht erreicht</option><option>Möglicher Spam</option></select></div>
+    <div class="field"><label for="callDate">Datum und Uhrzeit</label><input id="callDate" type="datetime-local"></div>
+    <div class="field"><label for="duration">Gesprächsdauer (Minuten)</label><input id="duration" type="number" min="0" step="1" value="0"></div>
+    <div class="field"><label for="callTopic">Thema / Betreff *</label><input id="callTopic" required placeholder="Worum ging es?"></div>
+    <div class="field full"><label for="callNotes">Gesprächsnotiz</label><textarea id="callNotes" placeholder="Wichtige Inhalte, Vereinbarungen, nächste Schritte …"></textarea></div>
+   </div>
+   <div class="actions"><button class="primary" type="submit">Anruf speichern</button><button type="button" id="cancelCall" class="hidden">Bearbeiten abbrechen</button></div>
+  </form>
+ </div>
+ <div class="panel"><h2>Anrufverlauf</h2><div class="toolbar no-print"><input id="callSearch" placeholder="Nach Nummer, Kontakt oder Thema suchen …"><select id="callFilter"><option value="">Alle Anrufe</option><option>Eingehend – angenommen</option><option>Ausgehend – angerufen</option><option>Entgangener Anruf</option><option>Nicht erreicht</option><option>Möglicher Spam</option></select><button onclick="printSection('callList')">Anrufliste als PDF / Drucken</button></div><div id="callList"></div></div>
+</section>
+
+<section id="spam" class="view hidden">
+ <div class="panel">
+  <h2>Spam & Fake-Anrufe</h2>
+  <p class="muted">Hier erscheinen Anrufe, die als „Möglicher Spam“ erfasst oder ausdrücklich als verdächtig markiert wurden.</p>
+  <div id="spamList"></div>
+ </div>
+ <div class="panel no-print">
+  <h2>Verdächtige Nummer manuell aufnehmen</h2>
+  <form id="spamForm"><div class="grid">
+   <div class="field"><label for="spamNumber">Telefonnummer *</label><input id="spamNumber" type="tel" required placeholder="+49 …"></div>
+   <div class="field"><label for="spamReason">Einstufung</label><select id="spamReason"><option>Verdächtig</option><option>Möglicher Spam</option><option>Fake-Anruf</option><option>Unerwünschte Werbung</option><option>Unbekannt</option></select></div>
+   <div class="field full"><label for="spamNotes">Notiz / Warum verdächtig?</label><textarea id="spamNotes"></textarea></div>
+  </div><div class="actions"><button class="primary" type="submit">Nummer aufnehmen</button></div></form>
+ </div>
+</section>
+
+<section id="reports" class="view hidden">
+ <div class="panel">
+  <h2>PDF-Ausgabe</h2><p class="muted">Über die Druckfunktion kannst du „Als PDF speichern“ auswählen. Die Listen werden ohne Eingabefelder und Navigation ausgegeben.</p>
+  <div class="actions no-print"><button onclick="showTab('contacts');setTimeout(()=>printSection('contactList'),100)">Gesamtes Telefonbuch als PDF</button><button onclick="showTab('calls');setTimeout(()=>printSection('callList'),100)">Anrufverlauf als PDF</button><button onclick="showTab('spam');setTimeout(()=>printSection('spamList'),100)">Spam-Liste als PDF</button></div>
+ </div>
+ <div class="panel">
+  <h2>Datensicherung</h2><p class="muted">Exportiere regelmäßig eine Sicherungsdatei. Beim Import werden die aktuell gespeicherten Daten durch die Sicherung ersetzt.</p>
+  <div class="actions no-print"><button class="primary" id="exportData">Daten exportieren (JSON)</button><label class="tab" for="importFile">Sicherung importieren</label><input class="hidden" id="importFile" type="file" accept="application/json"></div>
+ </div>
+ <div class="panel"><h2>Datenhinweis</h2><p>Diese Anwendung speichert Daten nur lokal im Browser (localStorage). Sie bietet keine Benutzerkonten, keine zentrale Synchronisierung und keine automatische Telefonie-Anbindung. Auf gemeinsam genutzten Geräten können andere Personen mit Zugriff auf das Browserprofil die Daten einsehen.</p></div>
+</section>
+</main>
+<footer>Telefonbuch & Anrufverwaltung · Lokale Browser-Anwendung · Bitte regelmäßig Datensicherung erstellen.</footer>
+
+</div>
+<script>
+const KEY='telefonverwaltung_local_v1';
+let db={contacts:[],calls:[],spam:[]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmtDate=s=>{if(!s)return '–';const d=new Date(s);return isNaN(d)?esc(s):d.toLocaleString('de-DE')};
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function load(){try{const x=JSON.parse(localStorage.getItem(currentAccount?('telefonverwaltung_data_'+currentAccount.employee):KEY)||'{}');db={contacts:Array.isArray(x.contacts)?x.contacts:[],calls:Array.isArray(x.calls)?x.calls:[],spam:Array.isArray(x.spam)?x.spam:[]}}catch(e){db={contacts:[],calls:[],spam:[]}}render()}
+function showTab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));}
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function fullName(c){return [c.firstName,c.lastName].filter(Boolean).join(' ')}
+function renderStats(){$('statContacts').textContent=db.contacts.length;$('statCalls').textContent=db.calls.length;$('statMissed').textContent=db.calls.filter(c=>['Entgangener Anruf','Nicht erreicht'].includes(c.type)).length;$('statSpam').textContent=db.spam.length+db.calls.filter(c=>c.type==='Möglicher Spam').length}
+function renderContacts(){
+ const q=$('contactSearch').value.toLowerCase();const arr=db.contacts.filter(c=>JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>fullName(a).localeCompare(fullName(b),'de'));
+ $('contactList').innerHTML=arr.length?`<div class="contactgrid" id="contactCards">${arr.map(c=>`<article class="contactcard"><h3>${esc(fullName(c))}</h3><div>${esc(c.street||'')}${c.street&&c.zip?' · ':''}${esc(c.zip||'')} ${esc(c.city||'')}</div><div>${c.mobile?'Mobil: '+esc(c.mobile):''}</div><div>${c.landline?'Festnetz: '+esc(c.landline):''}</div><div>${c.email?esc(c.email):''}</div>${c.contactNotes?`<p class="muted">${esc(c.contactNotes)}</p>`:''}<div class="actions no-print"><button class="small" onclick="editContact('${c.id}')">Bearbeiten</button><button class="small" onclick="callThis('${c.id}')">Anruf erfassen</button><button class="small danger" onclick="deleteContact('${c.id}')">Löschen</button></div></article>`).join('')}</div>`:'<div class="empty">Noch keine Kontakte vorhanden.</div>';
+ $('callContact').innerHTML='<option value="">Unbekannte Nummer / kein Kontakt</option>'+db.contacts.slice().sort((a,b)=>fullName(a).localeCompare(fullName(b),'de')).map(c=>`<option value="${c.id}">${esc(fullName(c))}</option>`).join('');
+}
+function renderCalls(){
+ const q=$('callSearch').value.toLowerCase(),f=$('callFilter').value;const arr=db.calls.filter(c=>(!f||c.type===f)&&JSON.stringify(c).toLowerCase().includes(q)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ $('callList').innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>Datum</th><th>Kontakt / Nummer</th><th>Art</th><th>Dauer</th><th>Thema / Notiz</th><th class="no-print">Aktion</th></tr></thead><tbody>${arr.map(c=>{const con=db.contacts.find(x=>x.id===c.contactId);return `<tr><td>${fmtDate(c.date)}</td><td>${esc(con?fullName(con):'')}${con?'<span class="sub">'+esc(c.number)+'</span>':esc(c.number)}</td><td><span class="pill ${c.type==='Möglicher Spam'?'bad':['Entgangener Anruf','Nicht erreicht'].includes(c.type)?'warn':'good'}">${esc(c.type)}</span></td><td>${Number(c.duration)||0} Min.</td><td><strong>${esc(c.topic)}</strong>${c.notes?'<span class="sub">'+esc(c.notes)+'</span>':''}</td><td class="no-print"><button class="small" onclick="editCall('${c.id}')">Bearbeiten</button> <button class="small danger" onclick="deleteCall('${c.id}')">Löschen</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Noch keine Anrufe erfasst.</div>';
+}
+function renderSpam(){
+ const items=[...db.spam.map(s=>({...s,source:'Manuell'})),...db.calls.filter(c=>c.type==='Möglicher Spam').map(c=>({id:c.id,number:c.number,reason:'Möglicher Spam',notes:c.topic+(c.notes?' – '+c.notes:''),date:c.date,source:'Anruf'}))].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ $('spamList').innerHTML=items.length?`<div class="tablewrap"><table><thead><tr><th>Nummer</th><th>Einstufung</th><th>Datum</th><th>Notiz</th><th>Tellows</th><th class="no-print">Aktion</th></tr></thead><tbody>${items.map(s=>`<tr><td><strong>${esc(s.number)}</strong></td><td><span class="pill bad">${esc(s.reason)}</span><span class="sub">${s.source}</span></td><td>${fmtDate(s.date)}</td><td>${esc(s.notes||'–')}</td><td><a target="_blank" rel="noopener" href="https://www.tellows.de/num/${encodeURIComponent((s.number||'').replace(/\\s+/g,''))}">Nummer bei Tellows.de suchen</a></td><td class="no-print">${s.source==='Manuell'?`<button class="small danger" onclick="deleteSpam('${s.id}')">Löschen</button>`:`<button class="small" onclick="editCall('${s.id}')">Anruf öffnen</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Noch keine verdächtigen Nummern gespeichert.</div>';
+}
+function render(){renderStats();renderContacts();renderCalls();renderSpam()}
+$('contactForm').addEventListener('submit',e=>{e.preventDefault();const id=$('contactId').value;const c={id:id||uid(),firstName:$('firstName').value.trim(),lastName:$('lastName').value.trim(),street:$('street').value.trim(),zip:$('zip').value.trim(),city:$('city').value.trim(),mobile:$('mobile').value.trim(),landline:$('landline').value.trim(),email:$('email').value.trim(),contactNotes:$('contactNotes').value.trim()};if(id)db.contacts=db.contacts.map(x=>x.id===id?c:x);else db.contacts.push(c);$('contactForm').reset();$('contactId').value='';$('contactFormTitle').textContent='Neuen Kontakt eintragen';$('cancelContact').classList.add('hidden');save()});
+function editContact(id){const c=db.contacts.find(x=>x.id===id);if(!c)return;showTab('contacts');$('contactId').value=c.id;['firstName','lastName','street','zip','city','mobile','landline','email','contactNotes'].forEach(k=>$(k).value=c[k]||'');$('contactFormTitle').textContent='Kontakt bearbeiten';$('cancelContact').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+function deleteContact(id){if(!confirm('Kontakt wirklich löschen? Bereits erfasste Anrufe bleiben erhalten.'))return;db.contacts=db.contacts.filter(c=>c.id!==id);save()}
+$('cancelContact').onclick=()=>{$('contactForm').reset();$('contactId').value='';$('contactFormTitle').textContent='Neuen Kontakt eintragen';$('cancelContact').classList.add('hidden')};
+function callThis(id){const c=db.contacts.find(x=>x.id===id);if(!c)return;showTab('calls');$('callContact').value=id;$('callNumber').value=c.mobile||c.landline||'';$('callDate').value=new Date().toISOString().slice(0,16);$('callTopic').focus()}
+$('callContact').addEventListener('change',()=>{const c=db.contacts.find(x=>x.id===$('callContact').value);if(c)$('callNumber').value=c.mobile||c.landline||''});
+$('callForm').addEventListener('submit',e=>{e.preventDefault();const id=$('callId').value;const c={id:id||uid(),contactId:$('callContact').value,number:$('callNumber').value.trim(),type:$('callType').value,date:$('callDate').value||new Date().toISOString(),duration:Math.max(0,Number($('duration').value)||0),topic:$('callTopic').value.trim(),notes:$('callNotes').value.trim()};if(id)db.calls=db.calls.map(x=>x.id===id?c:x);else db.calls.push(c);$('callForm').reset();$('callId').value='';$('duration').value='0';$('callDate').value=new Date().toISOString().slice(0,16);$('callFormTitle').textContent='Telefonat dokumentieren';$('cancelCall').classList.add('hidden');save()});
+function editCall(id){const c=db.calls.find(x=>x.id===id);if(!c)return;showTab('calls');$('callId').value=c.id;$('callContact').value=c.contactId||'';$('callNumber').value=c.number;$('callType').value=c.type;$('callDate').value=c.date||'';$('duration').value=c.duration||0;$('callTopic').value=c.topic;$('callNotes').value=c.notes||'';$('callFormTitle').textContent='Anruf bearbeiten';$('cancelCall').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+function deleteCall(id){if(!confirm('Anruf wirklich löschen?'))return;db.calls=db.calls.filter(c=>c.id!==id);save()}
+$('cancelCall').onclick=()=>{$('callForm').reset();$('callId').value='';$('duration').value='0';$('callFormTitle').textContent='Telefonat dokumentieren';$('cancelCall').classList.add('hidden')};
+$('spamForm').addEventListener('submit',e=>{e.preventDefault();db.spam.push({id:uid(),number:$('spamNumber').value.trim(),reason:$('spamReason').value,notes:$('spamNotes').value.trim(),date:new Date().toISOString()});$('spamForm').reset();save()});
+function deleteSpam(id){if(!confirm('Eintrag wirklich löschen?'))return;db.spam=db.spam.filter(s=>s.id!==id);save()}
+$('contactSearch').addEventListener('input',renderContacts);$('callSearch').addEventListener('input',renderCalls);$('callFilter').addEventListener('change',renderCalls);
+function printSection(id){const node=$(id);if(!node){window.print();return}const w=window.open('','_blank');if(!w){alert('Bitte Pop-ups für diese Seite erlauben.');return}const styles=[...document.querySelectorAll('style')].map(s=>s.innerHTML).join('\\n');w.document.write('<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Telefonverwaltung – Ausdruck</title><style>'+styles+'body{background:white;color:#111;padding:20px}.no-print{display:none!important}.contactcard{break-inside:avoid}a{color:#111}</style></head><body><h1>Telefonbuch & Anrufverwaltung</h1>'+node.outerHTML+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),350)}
+$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='telefonverwaltung-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.contacts)||!Array.isArray(x.calls)||!Array.isArray(x.spam))throw Error();if(!confirm('Die vorhandenen Daten durch die Sicherung ersetzen?'))return;db=x;save();alert('Sicherung wurde importiert.')}catch(err){alert('Die Datei ist keine gültige Telefonverwaltung-Sicherung.')}e.target.value=''});
+$('callDate').value=new Date().toISOString().slice(0,16);
+
+// Lokale Benutzerverwaltung: PIN wird mit PBKDF2 und individuellem Salt gehasht.
+const AUTH_KEY='telefonverwaltung_local_accounts_v1';
+let currentAccount=null, loginPin='', regPin='', regPin2='';
+function accounts(){try{return JSON.parse(localStorage.getItem(AUTH_KEY)||'{}')}catch(e){return {}}}
+function normalizeEmployee(v){return v.trim().toUpperCase().replace(/\s+/g,'')}
+async function hashPin(pin,salt){const enc=new TextEncoder();const key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},key,256);return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function randomSalt(){const a=crypto.getRandomValues(new Uint8Array(16));return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function fromHex(s){return new Uint8Array((s.match(/.{1,2}/g)||[]).map(x=>parseInt(x,16)))}
+function setAuthMode(mode){const login=mode==='login';$('loginForm').classList.toggle('hidden',!login);$('registerForm').classList.toggle('hidden',login);$('showLogin').classList.toggle('active',login);$('showRegister').classList.toggle('active',!login)}
+$('showLogin').onclick=()=>setAuthMode('login');$('showRegister').onclick=()=>setAuthMode('register');
+function drawPinDisplay(id,value){$(id).textContent=value.padEnd(6,'○').split('').join(' ')}
+function buildKeypad(id,which){const root=$(id);root.innerHTML='';[1,2,3,4,5,6,7,8,9,'Löschen',0,'⌫'].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{let v=which==='login'?loginPin:which==='reg'?regPin:regPin2;if(n==='Löschen')v='';else if(n==='⌫')v=v.slice(0,-1);else if(v.length<6)v+=String(n);if(which==='login')loginPin=v;else if(which==='reg')regPin=v;else regPin2=v;drawPinDisplay(which==='login'?'loginPinDisplay':which==='reg'?'regPinDisplay':'regPin2Display',v)};root.appendChild(b)})}
+buildKeypad('loginKeypad','login');buildKeypad('regKeypad','reg');buildKeypad('regKeypad2','reg2');
+let drawing=false;const canvas=$('signatureCanvas'),ctx=canvas.getContext('2d');ctx.strokeStyle='#14243a';ctx.lineWidth=4;ctx.lineCap='round';
+function canvasPoint(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=canvasPoint(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=canvasPoint(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>drawing=false));
+$('clearSignature').onclick=()=>ctx.clearRect(0,0,canvas.width,canvas.height);
+function signaturePresent(){const d=ctx.getImageData(0,0,canvas.width,canvas.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return true;return false}
+function scopedKey(){return 'telefonverwaltung_data_'+currentAccount}
+function startSession(account){currentAccount=account;const oldBar=$('appRoot').querySelector('.userbar');if(oldBar)oldBar.remove();const greeting=document.createElement('div');greeting.className='userbar no-print';greeting.innerHTML='<span>Angemeldet: <strong>'+esc(account.firstName+' '+account.lastName)+'</strong> · '+esc(account.employee)+'</span><button type="button" class="small" id="logoutButton">Abmelden</button>';$('appRoot').querySelector('main').prepend(greeting);$('logoutButton').onclick=logout;$('authScreen').style.display='none';$('appRoot').classList.add('authenticated');load()}
+function logout(){localStorage.setItem(scopedKey(),JSON.stringify(db));currentAccount=null;db={contacts:[],calls:[],spam:[]};$('appRoot').classList.remove('authenticated');$('appRoot').style.display='none';$('authScreen').style.display='grid';loginPin='';drawPinDisplay('loginPinDisplay','');$('loginForm').reset();setAuthMode('login')}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';const employee=normalizeEmployee($('loginEmployee').value),a=accounts()[employee];if(!a){$('loginError').textContent='Die Zugangsdaten sind nicht korrekt oder es besteht noch kein Benutzerkonto.';return}if(loginPin.length!==6){$('loginError').textContent='Bitte geben Sie Ihre vollständige sechsstellige PIN ein.';return}try{const hash=await hashPin(loginPin,fromHex(a.salt));if(hash!==a.hash){$('loginError').textContent='Die Zugangsdaten sind nicht korrekt.';loginPin='';drawPinDisplay('loginPinDisplay','');return}const stored=localStorage.getItem('telefonverwaltung_data_'+employee);try{const d=JSON.parse(stored||'{}');db={contacts:Array.isArray(d.contacts)?d.contacts:[],calls:Array.isArray(d.calls)?d.calls:[],spam:Array.isArray(d.spam)?d.spam:[]}}catch(_){db={contacts:[],calls:[],spam:[]}}startSession(a)}catch(err){$('loginError').textContent='Die sichere PIN-Prüfung ist nicht verfügbar. Bitte öffnen Sie die Anwendung über HTTPS oder einen lokalen Webserver.'}});
+$('registerForm').addEventListener('submit',async e=>{e.preventDefault();$('registerError').textContent='';const employee=normalizeEmployee($('regEmployee').value),firstName=$('regFirst').value.trim(),lastName=$('regLast').value.trim();if(!employee||!firstName||!lastName){$('registerError').textContent='Bitte füllen Sie alle Pflichtfelder aus.';return}if(regPin.length!==6||regPin2.length!==6||regPin!==regPin2){$('registerError').textContent='Bitte geben Sie zweimal dieselbe sechsstellige PIN ein.';return}if(!signaturePresent()){$('registerError').textContent='Bitte leisten Sie Ihre Unterschrift im vorgesehenen Feld.';return}if(accounts()[employee]){$('registerError').textContent='Für diese Mitarbeiternummer besteht bereits ein Konto.';return}try{const salt=randomSalt(),hash=await hashPin(regPin,fromHex(salt)),all=accounts();all[employee]={employee,firstName,lastName,salt,hash,signature:canvas.toDataURL('image/png'),createdAt:new Date().toISOString()};localStorage.setItem(AUTH_KEY,JSON.stringify(all));localStorage.setItem('telefonverwaltung_data_'+employee,JSON.stringify({contacts:[],calls:[],spam:[]}));$('loginEmployee').value=employee;regPin='';regPin2='';drawPinDisplay('regPinDisplay','');drawPinDisplay('regPin2Display','');$('registerForm').reset();ctx.clearRect(0,0,canvas.width,canvas.height);setAuthMode('login');$('registerError').textContent='';$('loginError').textContent='Registrierung erfolgreich. Bitte melden Sie sich mit Ihrer Mitarbeiternummer und PIN an.'}catch(err){$('registerError').textContent='Die Registrierung konnte nicht abgeschlossen werden. Bitte verwenden Sie einen aktuellen Browser über HTTPS.'}});
+const originalSave=save;save=function(){localStorage.setItem(scopedKey(),JSON.stringify(db));render()};
+$('exportData').onclick=()=>{const backup={account:currentAccount?{employee:currentAccount.employee,firstName:currentAccount.firstName,lastName:currentAccount.lastName}:null,data:db};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='telefonverwaltung-sicherung-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());const incoming=x.data||x;if(!Array.isArray(incoming.contacts)||!Array.isArray(incoming.calls)||!Array.isArray(incoming.spam))throw Error();if(!confirm('Die vorhandenen Daten dieses Kontos durch die Sicherung ersetzen?'))return;db=incoming;save();alert('Sicherung wurde importiert.')}catch(err){alert('Die Datei ist keine gültige Telefonverwaltung-Sicherung.')}e.target.value=''});
+// Kein Datenzugriff ohne erfolgreiche Anmeldung.
+$('appRoot').style.display='none';$('authScreen').style.display='grid';
+</script>
+</body>
+</html>
